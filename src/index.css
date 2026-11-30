@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #07080a;
+    color: #f3f4f6;
+    overflow-x: hidden;
+  }
+
+  /* Custom dark luxury scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a0c10;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #252b38;
+    border-radius: 4px;
+    border: 1px solid rgba(222, 184, 65, 0.2);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #deb841;
+  }
+}
+
+@layer utilities {
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #deb841 0%, #fae69e 50%, #b8860b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .text-silver-gradient {
+    background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .border-gold-glow {
+    border: 1px solid rgba(222, 184, 65, 0.35);
+    box-shadow: 0 0 25px rgba(222, 184, 65, 0.12);
+  }
+
+  .border-gold-subtle {
+    border: 1px solid rgba(222, 184, 65, 0.2);
+  }
+
+  .luxury-glass {
+    background: rgba(13, 16, 23, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .luxury-card-hover {
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .luxury-card-hover:hover {
+    transform: translateY(-4px);
+    border-color: rgba(222, 184, 65, 0.4);
+    box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(222, 184, 65, 0.15);
+  }
+}
