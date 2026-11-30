@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Phone, MapPin, ChevronRight, ShieldCheck, Zap } from 'lucide-react';
+import { Menu, X, Phone, MapPin, ChevronRight, Zap, Calculator } from 'lucide-react';
 import { STUDIO_CONFIG } from '../config/studio';
 
 interface NavbarProps {
-  onOpenBooking: (serviceId?: string) => void;
+  onOpenBooking: () => void;
+  onScrollToCalculator: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onScrollToCalculator }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -24,10 +25,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
 
   const navLinks = [
     { name: "О студии", href: "#about" },
-    { name: "Услуги", href: "#services" },
+    { name: "Услуги и цены", href: "#services" },
+    { name: "Пакеты", href: "#packages" },
+    { name: "Калькулятор", href: "#calculator" },
     { name: "До и После", href: "#before-after" },
+    { name: "Регламент", href: "#process" },
     { name: "Работы", href: "#gallery" },
-    { name: "Преимущества", href: "#why-us" },
     { name: "Контакты", href: "#contacts" },
   ];
 
@@ -45,8 +48,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
       <header
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
           scrolled
-            ? 'bg-[#07080a]/90 backdrop-blur-md border-b border-white/10 py-3 shadow-2xl'
-            : 'bg-gradient-to-b from-[#07080a]/90 via-[#07080a]/40 to-transparent py-5'
+            ? 'bg-[#07080a]/92 backdrop-blur-md border-b border-white/10 py-3 shadow-2xl'
+            : 'bg-gradient-to-b from-[#07080a]/95 via-[#07080a]/50 to-transparent py-5'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -71,13 +74,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-8">
+          <nav className="hidden xl:flex items-center gap-6">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
-                className="text-xs font-medium tracking-widest uppercase text-slate-300 hover:text-gold-400 transition-colors py-1 relative group"
+                className="text-xs font-medium tracking-wider uppercase text-slate-300 hover:text-gold-400 transition-colors py-1 relative group"
               >
                 {link.name}
                 <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-gradient-to-r from-gold-400 to-amber-200 transition-all duration-300 group-hover:w-full" />
@@ -86,15 +89,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
           </nav>
 
           {/* Right Action buttons */}
-          <div className="hidden sm:flex items-center gap-5">
-            <a
-              href="#contacts"
-              onClick={(e) => handleLinkClick(e, '#contacts')}
-              className="hidden xl:flex items-center gap-2 text-xs text-slate-400 hover:text-white transition-colors"
+          <div className="hidden sm:flex items-center gap-4">
+            <button
+              onClick={onScrollToCalculator}
+              className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 hover:text-gold-300 transition-colors"
             >
-              <MapPin className="w-3.5 h-3.5 text-gold-400" />
-              <span>{STUDIO_CONFIG.address.street}</span>
-            </a>
+              <Calculator className="w-3.5 h-3.5 text-gold-400" />
+              <span>Расчет</span>
+            </button>
 
             <button
               onClick={() => onOpenBooking()}
@@ -108,10 +110,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
           </div>
 
           {/* Mobile hamburger button */}
-          <div className="flex items-center gap-3 lg:hidden">
+          <div className="flex items-center gap-2.5 xl:hidden">
             <button
               onClick={() => onOpenBooking()}
-              className="sm:hidden px-3 py-1.5 rounded-full border border-gold-400/50 bg-gold-400/10 text-[11px] font-bold tracking-wider text-gold-300"
+              className="px-3 py-1.5 rounded-full border border-gold-400/50 bg-gold-400/15 text-[11px] font-bold tracking-wider text-gold-300"
             >
               Запись
             </button>
@@ -128,23 +130,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-0 z-40 lg:hidden transition-all duration-500 ${
+        className={`fixed inset-0 z-40 xl:hidden transition-all duration-500 ${
           mobileMenuOpen
-            ? 'opacity-100 pointer-events-auto backdrop-blur-xl bg-[#07080a]/95'
+            ? 'opacity-100 pointer-events-auto backdrop-blur-xl bg-[#07080a]/98'
             : 'opacity-0 pointer-events-none'
         }`}
       >
-        <div className="flex flex-col h-full justify-between pt-24 pb-8 px-6">
-          <div className="flex flex-col gap-6">
+        <div className="flex flex-col h-full justify-between pt-24 pb-8 px-6 overflow-y-auto">
+          <div className="flex flex-col gap-5">
             <div className="text-[10px] tracking-widest uppercase text-gold-400/70 border-b border-white/10 pb-2">
-              Навигация
+              Навигация по студии
             </div>
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
-                className="text-lg font-medium tracking-wider uppercase text-slate-200 hover:text-gold-400 transition-colors flex items-center justify-between"
+                className="text-base font-semibold tracking-wider uppercase text-slate-200 hover:text-gold-400 transition-colors flex items-center justify-between py-1"
               >
                 <span>{link.name}</span>
                 <ChevronRight className="w-4 h-4 text-gold-400/60" />
@@ -152,13 +154,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
             ))}
           </div>
 
-          <div className="space-y-4 pt-6 border-t border-white/10">
+          <div className="space-y-4 pt-6 border-t border-white/10 mt-6">
             <div className="flex items-center gap-3 text-sm text-slate-300">
               <MapPin className="w-4 h-4 text-gold-400 shrink-0" />
               <span>{STUDIO_CONFIG.address.street}</span>
-            </div>
-            <div className="text-xs text-slate-400">
-              {STUDIO_CONFIG.contacts.workingHours}
             </div>
 
             <button
@@ -166,7 +165,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
                 setMobileMenuOpen(false);
                 onOpenBooking();
               }}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-black font-bold tracking-widest uppercase text-xs shadow-[0_0_25px_rgba(222,184,65,0.3)]"
+              className="w-full py-4 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-black font-extrabold tracking-widest uppercase text-xs shadow-[0_0_25px_rgba(222,184,65,0.4)]"
             >
               Записаться на детейлинг
             </button>
