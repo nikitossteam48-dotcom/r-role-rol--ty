@@ -1,14 +1,25 @@
-import React, { useState } from 'react';
-import { X, CheckCircle2, Shield, Calendar, Car, Phone, User, MessageSquare, Send, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, CheckCircle2, Shield, Calendar, Car, Phone, User, MessageSquare, Send, Sparkles, Tag, Clock } from 'lucide-react';
 import { SERVICES } from '../data/services';
 import { STUDIO_CONFIG } from '../config/studio';
+import { CAR_CLASSES, CarClassId } from '../data/pricing';
+
+export interface BookingModalInitialData {
+  serviceId?: string;
+  title?: string;
+  price?: number;
+  carClassId?: CarClassId;
+  customDetails?: {
+    services: string[];
+    totalPrice: number;
+    estimatedDays: string;
+  };
+}
 
 interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialServiceId?: string;
-  initialServiceName?: string;
-  isInquiryMode?: boolean;
+  initialData?: BookingModalInitialData | null;
 }
 
 const CAR_BRANDS = [
@@ -27,18 +38,28 @@ const CAR_BRANDS = [
 export const BookingModal: React.FC<BookingModalProps> = ({
   isOpen,
   onClose,
-  initialServiceId,
-  initialServiceName,
-  isInquiryMode = false
+  initialData
 }) => {
-  const [selectedService, setSelectedService] = useState<string>(initialServiceId || SERVICES[1].id);
+  const [selectedService, setSelectedService] = useState<string>(initialData?.serviceId || "ceramic");
   const [selectedBrand, setSelectedBrand] = useState<string>("Porsche");
   const [carModel, setCarModel] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [contact, setContact] = useState<string>("");
   const [preferredDate, setPreferredDate] = useState<string>("");
-  const [notes, setNotes] = useState<string>(initialServiceName ? `Интересует: ${initialServiceName}` : "");
+  const [notes, setNotes] = useState<string>("");
   const [submitted, setSubmitted] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (initialData?.serviceId) {
+      setSelectedService(initialData.serviceId);
+    }
+    if (initialData?.title) {
+      setNotes(`Выбрано: ${initialData.title}${initialData.price ? ` (${new Intl.NumberFormat('ru-RU').format(initialData.price)} ₽)` : ''}`);
+    }
+    if (initialData?.customDetails) {
+      setNotes(`Индивидуальный расчет: ${initialData.customDetails.services.join(', ')} — Итого: ${new Intl.NumberFormat('ru-RU').format(initialData.customDetails.totalPrice)} ₽ (${initialData.customDetails.estimatedDays})`);
+    }
+  }, [initialData]);
 
   if (!isOpen) return null;
 
@@ -79,34 +100,65 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             <div className="mb-6">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-400/10 border border-gold-400/30 text-gold-400 text-[11px] font-semibold uppercase tracking-wider mb-2">
                 <Sparkles className="w-3 h-3" />
-                <span>{isInquiryMode ? "Консультация и расчет стоимости" : "Онлайн-запись в студию"}</span>
+                <span>Онлайн-бронирование бокса</span>
               </div>
               <h3 className="font-display text-2xl font-black uppercase text-white tracking-wide">
-                {isInquiryMode ? "Уточнить стоимость" : "Запись на детейлинг"}
+                Запись в ZEUS DETAILING
               </h3>
               <p className="mt-1 text-xs text-slate-400">
-                Студия <span className="text-white font-semibold">{STUDIO_CONFIG.name}</span>, {STUDIO_CONFIG.address.street}
+                Студия на <strong className="text-white">{STUDIO_CONFIG.address.street}</strong>. Индивидуальный бокс с видеоконтролем.
               </p>
             </div>
+
+            {/* Selected package or estimate summary notice */}
+            {initialData?.customDetails && (
+              <div className="mb-5 p-4 rounded-xl bg-gold-400/10 border border-gold-400/30 space-y-1">
+                <div className="flex items-center justify-between text-xs font-bold text-gold-300">
+                  <span>Расчет из калькулятора</span>
+                  <span className="text-sm font-black font-display">
+                    {new Intl.NumberFormat('ru-RU').format(initialData.customDetails.totalPrice)} ₽
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-300 line-clamp-2">
+                  {initialData.customDetails.services.join(' • ')}
+                </p>
+                <div className="text-[10px] text-slate-400">
+                  Срок: {initialData.customDetails.estimatedDays}
+                </div>
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Service Selection */}
               <div>
                 <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                  Интересующая услуга:
+                  Услуга или комплекс:
                 </label>
                 <select
                   value={selectedService}
                   onChange={(e) => setSelectedService(e.target.value)}
                   className="w-full px-3.5 py-3 rounded-xl bg-[#141824] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400 transition-colors"
                 >
-                  {SERVICES.map((s) => (
-                    <option key={s.id} value={s.id} className="bg-[#0c1017] text-white">
-                      {s.title} ({s.subtitle})
+                  <optgroup label="Отдельные услуги">
+                    {SERVICES.map((s) => (
+                      <option key={s.id} value={s.id} className="bg-[#0c1017] text-white">
+                        {s.title} ({s.subtitle})
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Комплексные пакеты">
+                    <option value="pkg-new-car" className="bg-[#0c1017] text-white">
+                      Пакет: Новый Автомобиль (New Car Protection)
                     </option>
-                  ))}
-                  <option value="complex" className="bg-[#0c1017] text-white">
-                    Индивидуальный полный комплекс
+                    <option value="pkg-total-armor" className="bg-[#0c1017] text-white">
+                      Пакет: Total Armor (Абсолютная Защита)
+                    </option>
+                    <option value="pkg-revival" className="bg-[#0c1017] text-white">
+                      Пакет: Revival & Gloss (Возрождение и Глянец)
+                    </option>
+                  </optgroup>
+                  <option value="custom" className="bg-[#0c1017] text-white">
+                    Индивидуальный расчет по калькулятору
                   </option>
                 </select>
               </div>
@@ -132,13 +184,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Модель / Год (опционально):
+                    Модель / Год выпуска:
                   </label>
                   <input
                     type="text"
                     value={carModel}
                     onChange={(e) => setCarModel(e.target.value)}
-                    placeholder="Например: 911 GT3 / 2024"
+                    placeholder="Например: 911 GT3 RS / 2024"
                     className="w-full px-3.5 py-3 rounded-xl bg-[#141824] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400 transition-colors placeholder:text-slate-500"
                   />
                 </div>
@@ -156,7 +208,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Константин"
+                      placeholder="Имя владельца"
                       className="w-full pl-9 pr-3.5 py-3 rounded-xl bg-[#141824] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400 transition-colors placeholder:text-slate-500"
                     />
                     <User className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
@@ -165,7 +217,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Телефон или Telegram:
+                    Телефон для связи:
                   </label>
                   <div className="relative">
                     <input
@@ -173,7 +225,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       required
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
-                      placeholder="+7 (___) ___-__-__ или @username"
+                      placeholder="+7 (___) ___-__-__"
                       className="w-full pl-9 pr-3.5 py-3 rounded-xl bg-[#141824] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400 transition-colors placeholder:text-slate-500"
                     />
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
@@ -185,7 +237,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Желаемая дата:
+                    Желаемая дата визита:
                   </label>
                   <div className="relative">
                     <input
@@ -200,13 +252,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Комментарий / пожелания:
+                    Комментарий / особые пожелания:
                   </label>
                   <input
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Особые пожелания по автомобилю"
+                    placeholder="Пожелания по автомобилю"
                     className="w-full px-3.5 py-3 rounded-xl bg-[#141824] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-400 transition-colors placeholder:text-slate-500"
                   />
                 </div>
@@ -219,14 +271,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   className="w-full py-4 rounded-xl bg-gradient-to-r from-gold-500 via-gold-400 to-amber-500 text-black font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(222,184,65,0.4)] hover:brightness-110 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
-                  <span>{isInquiryMode ? "Отправить запрос на расчет" : "Записаться на детейлинг"}</span>
+                  <span>Забронировать время в студии</span>
                 </button>
               </div>
 
               {/* Confidentiality note */}
               <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400 text-center">
                 <Shield className="w-3.5 h-3.5 text-gold-400 shrink-0" />
-                <span>Данные используются исключительно для подтверждения записи в студию</span>
+                <span>Фиксация даты и бронирование закрытого бокса</span>
               </div>
             </form>
           </div>
@@ -238,25 +290,25 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
 
             <h3 className="font-display text-2xl font-black uppercase text-white tracking-wide">
-              Заявка успешно принята!
+              Время успешно забронировано!
             </h3>
 
             <p className="mt-3 text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-              Спасибо, <span className="text-white font-semibold">{name || "уважаемый клиент"}</span>. Мы свяжемся с вами в ближайшее время по указанному контакту для подтверждения времени визита на <strong className="text-gold-300">{STUDIO_CONFIG.address.street}</strong>.
+              Спасибо, <span className="text-white font-semibold">{name || "уважаемый клиент"}</span>. Бокс забронирован для вашего автомобиля. Мастер студии свяжется с вами по номеру <strong className="text-gold-300">{contact}</strong> для подтверждения деталей приёма на <strong className="text-white">{STUDIO_CONFIG.address.street}</strong>.
             </p>
 
             <div className="mt-6 p-4 rounded-xl bg-[#141824] border border-white/10 text-xs text-left max-w-md mx-auto space-y-1.5">
               <div className="text-[10px] uppercase font-bold tracking-wider text-gold-400">
-                Детали вашей записи:
+                Детали бронирования:
               </div>
               <div className="text-slate-300">
                 • Автомобиль: <span className="text-white font-medium">{selectedBrand} {carModel}</span>
               </div>
               <div className="text-slate-300">
-                • Услуга: <span className="text-white font-medium">{SERVICES.find(s => s.id === selectedService)?.title || selectedService}</span>
+                • Выбранная услуга: <span className="text-white font-medium">{selectedService}</span>
               </div>
               <div className="text-slate-300">
-                • Локация: <span className="text-white font-medium">{STUDIO_CONFIG.address.street}</span>
+                • Студия: <span className="text-white font-medium">{STUDIO_CONFIG.address.street}</span>
               </div>
             </div>
 
