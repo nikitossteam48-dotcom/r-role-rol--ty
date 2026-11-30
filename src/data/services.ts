@@ -9,6 +9,11 @@ export interface ServiceItem {
   features: string[];
   duration: string;
   result: string;
+  prices: {
+    class1: number;
+    class2: number;
+    class3: number;
+  };
 }
 
 export const SERVICES: ServiceItem[] = [
@@ -27,7 +32,8 @@ export const SERVICES: ServiceItem[] = [
       "Сушка турбосушкой без микрофибрового трения"
     ],
     duration: "2–3 часа",
-    result: "Глубокая чистота каждого элемента без голограмм и микрорисок."
+    result: "Глубокая чистота каждого элемента без голограмм и микрорисок.",
+    prices: { class1: 5500, class2: 6500, class3: 8000 }
   },
   {
     id: "polishing",
@@ -44,7 +50,8 @@ export const SERVICES: ServiceItem[] = [
       "Максимальное сохранение полезного слоя заводского лака"
     ],
     duration: "1–2 дня",
-    result: "Глубокий зеркальный блеск и оптическая чистота лака."
+    result: "Глубокий зеркальный блеск и оптическая чистота лака.",
+    prices: { class1: 35000, class2: 42000, class3: 52000 }
   },
   {
     id: "ceramic",
@@ -61,7 +68,8 @@ export const SERVICES: ServiceItem[] = [
       "Эффект мокрого леденцового блеска кузова"
     ],
     duration: "1–2 дня",
-    result: "Долговременный гидрофоб, насыщенный цвет и защита от химии."
+    result: "Долговременный гидрофоб, насыщенный цвет и защита от химии.",
+    prices: { class1: 45000, class2: 55000, class3: 68000 }
   },
   {
     id: "ppf",
@@ -78,7 +86,8 @@ export const SERVICES: ServiceItem[] = [
       "Подворот элементов для незаметной установки"
     ],
     duration: "2–4 дня",
-    result: "100% защита заводского лака в любых дорожных условиях."
+    result: "100% защита заводского лака в любых дорожных условиях.",
+    prices: { class1: 120000, class2: 140000, class3: 165000 }
   },
   {
     id: "interior",
@@ -95,7 +104,8 @@ export const SERVICES: ServiceItem[] = [
       "Антибактериальная обработка и озонирование"
     ],
     duration: "1 день",
-    result: "Заводской матовый вид пластика и свежесть нового автомобиля."
+    result: "Заводской матовый вид пластика и свежесть нового автомобиля.",
+    prices: { class1: 22000, class2: 26000, class3: 32000 }
   },
   {
     id: "leather",
@@ -112,7 +122,8 @@ export const SERVICES: ServiceItem[] = [
       "Оригинальный матовый эффект без жирного блеска"
     ],
     duration: "4–6 часов",
-    result: "Бархатистая мягкость, матовая фактура и защита от износа."
+    result: "Бархатистая мягкость, матовая фактура и защита от износа.",
+    prices: { class1: 16000, class2: 20000, class3: 25000 }
   },
   {
     id: "headlights",
@@ -129,7 +140,8 @@ export const SERVICES: ServiceItem[] = [
       "Безопасность и уверенность в ночных поездках"
     ],
     duration: "3–4 часа",
-    result: "Хрустальная прозрачность оптики и максимальная яркость света."
+    result: "Хрустальная прозрачность оптики и максимальная яркость света.",
+    prices: { class1: 12000, class2: 14000, class3: 16000 }
   },
   {
     id: "wheels-glass",
@@ -146,6 +158,7 @@ export const SERVICES: ServiceItem[] = [
       "Лёгкое очищение колёс обычной водой на мойке"
     ],
     duration: "4–5 часов",
-    result: "Идеальная видимость в дождь и сияющие диски без нагара."
+    result: "Идеальная видимость в дождь и сияющие диски без нагара.",
+    prices: { class1: 18000, class2: 22000, class3: 26000 }
   }
 ];
